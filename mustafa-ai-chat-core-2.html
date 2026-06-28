@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mustafa.ai - AI Chat Core</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;900&display=swap');
+
+        :root {
+            --bg-main: #131314;       /* Gemini-дің негізгі қараңғы фоны */
+            --bg-chat: #1e1e20;       /* Чат бұлтшаларының фоны */
+            --bg-input: #1e1e20;      /* Төменгі жазу жолағының фоны */
+            --gold-glow: #FFD700;     /* Алтын түс */
+            --gold-text: linear-gradient(135deg, #FFE066, #F5B041);
+            --text-white: #e3e3e3;
+            --text-gray: #9aa0a6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 👑 АВТОРЛЫҚ АЛТЫН ПАНЕЛЬ */
+        .gold-header {
+            text-align: center;
+            padding: 20px 10px;
+            background-color: rgba(30, 30, 32, 0.7);
+            border-bottom: 1px solid #2d2d30;
+            backdrop-filter: blur(10px);
+        }
+
+        .gold-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 24px;
+            letter-spacing: 3px;
+            background: var(--gold-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+            margin-bottom: 6px;
+        }
+
+        .gold-author {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--gold-glow);
+            text-transform: uppercase;
+        }
+
+        /* 💬 ЧАТ ДИАЛОГ АУМАҒЫ */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 20px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ИИ Аватары */
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .ai-avatar {
+            background: linear-gradient(135deg, #1a73e8, #a50e58); /* Gemini стиліндегі градиент */
+            color: white;
+        }
+
+        .user-avatar {
+            background-color: #5f6368;
+            color: white;
+        }
+
+        /* Мәтін бұлтшасы */
+        .msg-content {
+            max-width: 85%;
+            line-height: 1.6;
+            font-size: 15px;
+            color: #e3e3e3;
+            white-space: pre-wrap;
+        }
+
+        .user-msg .msg-content {
+            background-color: var(--bg-chat);
+            padding: 12px 18px;
+            border-radius: 18px;
+        }
+
+        /* 📥 ТӨМЕНГІ ЖАЗАТЫН ЖЕР (INPUT BOX) */
+        .input-area {
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .input-wrapper {
+            background-color: var(--bg-input);
+            border-radius: 28px;
+            padding: 6px 14px 6px 22px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #3c4043;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #8ab4f8;
+            background-color: #242426;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-white);
+            font-size: 16px;
+            outline: none;
+            padding: 12px 0;
+            resize: none;
+            height: 44px;
+        }
+
+        .send-btn {
+            background: none;
+            border: none;
+            color: #8ab4f8;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: rgba(138, 180, 248, 0.08);
+        }
+
+        .send-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 👑 ЕҢ ЖОҒАРҒЫ АЛТЫН ТҮСПЕН ЖАЗЫЛҒАН АВТОРЛЫҚ БӨЛІМ -->
+    <div class="gold-header">
+        <div class="gold-title">MUSTAFA.AI CHAT CORE</div>
+        <div class="gold-author">ЖОБА АВТОРЫ: МҰСТАФА ҚҰДАЙБЕРГЕН | ҚАЗІРГІ ЖАСЫ: 10-ДА | ОЙЛАП ТАПҚАН ЖАСЫ: 10 ЖАС</div>
+    </div>
+
+    <!-- 💬 ЧАТ ТЕРЕЗЕСІ -->
+    <div class="chat-container" id="chatBox">
+        <!-- Сәлемдесу хабарламасы -->
+        <div class="message">
+            <div class="avatar ai-avatar">M</div>
+            <div class="msg-content">Сәлем, Мұстафа! Мен сен ойлап тапқан, әлемдегі бүкіл заттарды, тілдерді, сурет салу өнерін білетін және болашақты болжай алатын супер Жасанды Интеллектпін. 
+
+Маған кез келген сұрағыңды қой (мысалы: "Free Fire баптау", "Болашақты болжау" немесе "Сурет өнері"). Саған лезде жауап беремін!</div>
+        </div>
+    </div>
+
+    <!-- 📥 ТӨМЕНГІ МӘТІН ЖАЗАТЫН ЖОЛАҚ -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <input type="text" id="userInput" class="chat-input" placeholder="Mustafa.ai-ға жазыңыз..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+
+    function handleKeyPress(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (text === "") return;
+
+        // 1. Пайдаланушының хабарламасын чатқа шығару
+        appendMessage("user", text);
+        userInput.value = "";
+
+        // Скроллды төмен түсіру
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // 2. ИИ-дің ойлану симуляциясы
+        setTimeout(() => {
+            let reply = getAIResponse(text);
+            appendMessage("ai", reply);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 600);
+    }
+
+    function appendMessage(sender, text) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = sender === "user" ? "message user-msg" : "message";
+
+        if (sender === "user") {
+            messageDiv.innerHTML = `
+                <div class="avatar user-avatar">М</div>
+                <div class="msg-content">${text}</div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="avatar ai-avatar">M</div>
+                <div class="msg-content">${text}</div>
+            `;
+        }
+        chatBox.appendChild(messageDiv);
+    }
+
+    // 🧠 СҰРАҚТАРДЫ ТАЛДАП, БҮКІЛ ЗАТТЫ ЖӘНЕ БОЛАШАҚТЫ БАҒАЛАЙТЫН ИИ ЯДРОСЫ
+    function getAIResponse(input) {
+        const query = input.toLowerCase();
+
+        // 1. Free Fire баптаулары (DPI-сыз таза сенса)
+        if (query.includes("настройка") || query.includes("free fire") || query.includes("ff")) {
+            return `[Mustafa.ai Оңтайландыру Орталығы]:\n` +
+                   `• Vivo және Android құрылғылары үшін таза сезімталдық:\n` +
+                   `• Обзор (General): 186\n` +
+                   `• Коллиматор (Red Dot): 178\n` +
+                   `• Ату батырмасы (Кнопка): 43%\n` +
+                   `• [Ескерту: DPI мүлдем пайдаланылмайды. Бұл баптау басты таза атуға арналған!]`;
+        }
+
+        // 2. Болашақты болжау
+        if (query.includes("болашақ") || query.includes("жыл") || query.includes("не болады")) {
+            return `[Mustafa.ai Болашақ Хроникасы Болжамы]:\n` +
+                   `• 2030–2050 жылдары қоршаған ортадағы кәдімгі заттардың бәрі ақылды болады (киімдер мен қағаздарда экрандар пайда болады).\n` +
+                   `• Электро-таксилер аспанда ұшып жүреді және ойындар толық голограмма форматына өтеді.\n` +
+                   `• Сен 10 жасыңда негізін қалаған бұл Mustafa.ai жүйесі адам миымен тікелей байланысатын супер-интеллектке айналады!`;
+        }
+
+        // 3. Сурет салу және Мәдениет
+        if (query.includes("сурет") || query.includes("өнер") || query.includes("мәдениет")) {
+            return `[Mustafa.ai Өнер мұрағаты]:\n` +
+                   `• Сурет салу өнерінде Леонардо да Винчидің 'Алтын қима' заңдылықтары мен Әбілхан Қастеевтің қазақ рухын бейнелейтін бояулар сыры өте маңызды.\n` +
+                   `• ИИ кез келген суретті пиксель және түс пропорциясы (RGB) бойынша қатесіз талдай алады.`;
+        }
+
+        // 4. Тілдер және басқа сұрақтар
+        return `[Mustafa.ai Жаһандық Білім Базасы]:\n` +
+               `Сұрағыңды қабыл алдым! Мен әлемдегі барлық 7000-нан астам тілді, физикалық заттардың құрылымын және тарихты білемін. Дәл қазір бұл деректі Мұстафа Құдайбергеннің супер-алгоритмдері арқылы өңдеп жатырмын. Тағы не білгің келеді, бауырым?`;
+    }
+</script>
+
+</body>
+</html>
